@@ -1,0 +1,41 @@
+version: '3.8'
+
+services:
+  # ----------------------------------------
+  # SERVER SERVICE
+  # ----------------------------------------
+  server:
+    # Use the Dockerfile in the 'server' directory
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+    container_name: sensor_server
+    # Map the container port 8083 to the host port 8083
+    ports:
+      - "8083:8083"
+    # Ensure the service restarts if it fails (not necessary for the client, which is designed to exit)
+    restart: unless-stopped
+    networks:
+      - sensor_net
+
+  # ----------------------------------------
+  # CLIENT SERVICE
+  # ----------------------------------------
+  client:
+    # Use the Dockerfile in the 'client' directory
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+    # The client needs to communicate with the server container.
+    #  Go client is hardcoded to connect to 'http://localhost:8083',
+    network_mode: host
+    deploy:
+      # Allows us to easily scale the client service (e.g., 'docker compose up --scale client=5')
+      replicas: 1
+
+# ----------------------------------------
+# NETWORKS
+# ----------------------------------------
+networks:
+  sensor_net:
+    driver: bridge
